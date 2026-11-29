@@ -31,11 +31,14 @@ local PAGE = {
     { "auras", "Auras", "On enemies: up to three of your debuffs and the first crowd control, with the time left.", true },
     { "casts", "Cast bars", "Under the plate; grey when you cannot interrupt the cast.", true },
     { "cooldowns", "Enemy cooldowns", "Abilities an enemy player was seen using. The ~ countdown is the base cooldown: talents and items are not counted.", true },
+    "Minimap",
+    { "minimap", "Minimap button", "A button on the minimap: click it to turn enemy or friendly plates, cast bars, auras and cooldowns on or off; right-click it for this page.", true },
 }
 
 -- Fill the defaults now (the plates start before the window registers the page), and
--- clear every saved key no row owns (KNOWN_PATTERNS KP-64); BaseSize's two are kept.
-local owned = { baseWidth = true, baseHeight = true }
+-- clear every saved key no row owns (KNOWN_PATTERNS KP-64); BaseSize's two and the
+-- minimap button's angle are kept.
+local owned = { baseWidth = true, baseHeight = true, minimapAngle = true }
 for _, row in ipairs(PAGE) do
     if type(row) == "table" then
         owned[row[1]] = true
@@ -43,6 +46,7 @@ for _, row in ipairs(PAGE) do
     end
 end
 for key in pairs(db) do if not owned[key] then db[key] = nil end end
+if type(db.minimapAngle) ~= "number" then db.minimapAngle = 0 end -- 1.1.0: where the minimap button was dragged
 
 function NP.ComboClass()
     local _, class = UnitClass("player")
@@ -70,7 +74,7 @@ SettingsRegistrar:AddRegistrant(function()
             local varType = kind == "slider" and Settings.VarType.Number
                 or kind == "place" and Settings.VarType.String or Settings.VarType.Boolean
             local setting = Settings.RegisterAddOnSetting(category, "Nameplates_" .. key, key, db, varType, row[2], row[4])
-            setting:SetValueChangedCallback(NP.Refresh)
+            setting:SetValueChangedCallback(key == "minimap" and function() NP.MinimapButton() end or NP.Refresh)
             local made
             if kind == "slider" then
                 local options = Settings.CreateSliderOptions(row[6], row[7], row[8])
@@ -88,10 +92,12 @@ SettingsRegistrar:AddRegistrant(function()
     Settings.RegisterAddOnCategory(category)
 end)
 
-SLASH_NAMEPLATES1 = "/fnp"
-SlashCmdList.NAMEPLATES = function()
+function NP.OpenPage()
     if category then Settings.OpenToCategory(category:GetID()) end
 end
+
+SLASH_NAMEPLATES1 = "/fnp"
+SlashCmdList.NAMEPLATES = NP.OpenPage
 
 -- The plates. ### frame:RegisterUnitEvent: nameplate1 to nameplate150 in one call.
 local TOKENS = {}

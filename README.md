@@ -22,6 +22,8 @@ For **World of Warcraft 1.12.1** with [ClassicAPI](https://github.com/brues-code
 
 Type **`/fnp`**, or open **Game Menu > AddOn Options > Nameplates**.
 
+The skull on the minimap: **click** to turn enemy or friendly plates, cast bars, auras and enemy cooldowns on or off; **right-click** for the settings; **drag** to move it. The settings can hide it.
+
 ClassicAPI's own page holds what the game does by itself: **Other Nameplate Opacity** (how much the plates other than your target fade) and which kinds of units get a plate at all (totems, pets, guardians).
 
 ## What it calls
