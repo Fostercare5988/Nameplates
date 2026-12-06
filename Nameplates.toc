@@ -3,7 +3,7 @@
 ## Notes: The game's nameplates made readable: plate size, class colours, health, target glow, raid marks, your debuffs and crowd control, enemy cast bars and cooldowns
 ## Author: Fostercare5988
 ## X-Maintainer: Fostercare5988
-## Version: 1.1.0
+## Version: 1.2.0
 ## IconTexture: Interface\AddOns\Nameplates\media\Nameplates-Icon
 ## SavedVariables: NameplatesDB
 ## LoadSavedVariablesFirst: 1

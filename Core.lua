@@ -29,8 +29,10 @@ local PAGE = {
     { "markPlace", "Mark place", "Where the mark sits on the plate.", "ABOVE", "place" },
     "Auras and casts",
     { "auras", "Auras", "On enemies: up to three of your debuffs and the first crowd control, with the time left.", true },
+    { "auraSize", "Aura size", "At plate size 100%.", 24, "slider", 12, 48, 1 },
     { "casts", "Cast bars", "Under the plate; grey when you cannot interrupt the cast.", true },
     { "cooldowns", "Enemy cooldowns", "Abilities an enemy player was seen using. The ~ countdown is the base cooldown: talents and items are not counted.", true },
+    { "cooldownSize", "Cooldown size", "At plate size 100%.", 32, "slider", 12, 48, 1 },
     "Minimap",
     { "minimap", "Minimap button", "A button on the minimap: click it to turn enemy or friendly plates, cast bars, auras and cooldowns on or off; right-click it for this page.", true },
 }
@@ -60,11 +62,13 @@ local function Places()
     places:Add("RIGHT", "Right of the level")
     return places:GetData()
 end
-local function Marking() return db.marks end
+
+-- A row greyed while the switch it belongs to is off.
+local PARENT = { markSize = "marks", markPlace = "marks", auraSize = "auras", cooldownSize = "cooldowns" }
 
 local category
 SettingsRegistrar:AddRegistrant(function()
-    local layout, marksRow
+    local layout, made = nil, {}
     category, layout = Settings.RegisterVerticalLayoutCategory("Nameplates")
     for _, row in ipairs(PAGE) do
         if type(row) == "string" then
@@ -75,18 +79,17 @@ SettingsRegistrar:AddRegistrant(function()
                 or kind == "place" and Settings.VarType.String or Settings.VarType.Boolean
             local setting = Settings.RegisterAddOnSetting(category, "Nameplates_" .. key, key, db, varType, row[2], row[4])
             setting:SetValueChangedCallback(key == "minimap" and function() NP.MinimapButton() end or NP.Refresh)
-            local made
             if kind == "slider" then
                 local options = Settings.CreateSliderOptions(row[6], row[7], row[8])
                 options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, row[9])
-                made = Settings.CreateSlider(category, setting, options, row[3])
+                made[key] = Settings.CreateSlider(category, setting, options, row[3])
             elseif kind == "place" then
-                made = Settings.CreateDropdown(category, setting, Places, row[3])
+                made[key] = Settings.CreateDropdown(category, setting, Places, row[3])
             else
-                made = Settings.CreateCheckbox(category, setting, row[3])
+                made[key] = Settings.CreateCheckbox(category, setting, row[3])
             end
-            if key == "marks" then marksRow = made end
-            if key == "markSize" or key == "markPlace" then made:SetParentInitializer(marksRow, Marking) end
+            local parent = PARENT[key]
+            if parent then made[key]:SetParentInitializer(made[parent], function() return db[parent] end) end
         end
     end
     Settings.RegisterAddOnCategory(category)

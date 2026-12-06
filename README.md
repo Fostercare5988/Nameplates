@@ -10,9 +10,9 @@ For **World of Warcraft 1.12.1** with [ClassicAPI](https://github.com/brues-code
 - **Your target.** Its plate has a warm glow, and a rogue's or druid's combo points above the name.
 - **Targeting you.** A hostile NPC whose target is you says so under its bar, as soon as it turns to you.
 - **Raid marks** at the size and place you choose: left of the bar, above the name or right of the level.
-- **Auras on enemies.** The first crowd control from anyone and up to three of your own debuffs, with the time left.
+- **Auras on enemies.** The first crowd control from anyone and up to three of your own debuffs, with the time left, at the size you choose.
 - **Cast bars** under the plates, grey when the cast cannot be interrupted. On your target, a cast that becomes interruptible turns gold.
-- **Enemy cooldowns.** The abilities an enemy player was seen using while their plate was up, newest first, with a `~` countdown: the base cooldown, without talents or items.
+- **Enemy cooldowns.** The abilities an enemy player was seen using while their plate was up, newest first, with a `~` countdown: the base cooldown, without talents or items. Their icons have a size of their own.
 
 ## Install
 

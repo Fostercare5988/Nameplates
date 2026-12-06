@@ -6,7 +6,7 @@ local db = NP.db
 local M = {}
 table.insert(NP.modules, M)
 
-local SHOWN, SIZE = 5, 22
+local SHOWN = 5
 local Direction, IMMEDIATE = Enum.StatusBarTimerDirection, Enum.StatusBarInterpolation.Immediate
 local UP = Enum.NumericRuleFormatRounding.Up
 
@@ -66,7 +66,8 @@ function M.Layout(p, k)
     bar.icon:SetWidth(12 * k); bar.icon:SetHeight(12 * k)
     bar.spark:SetWidth(20 * k); bar.spark:SetHeight(20 * k)
     bar.text:SetFont(STANDARD_TEXT_FONT, math.max(7, 9 * k), "OUTLINE")
-    NP.PlaceRow(p, p.cds, SIZE * k, NP.AuraY() + 20 + 8, k)  -- over the auras, 8 px between
+    -- Over the auras, 8 px between; where the auras would be while they are off.
+    NP.PlaceRow(p, p.cds, db.cooldownSize * k, NP.AuraY() + (db.auras and db.auraSize + 8 or 0), k)
 end
 
 -- Grey when no interrupt you know can stop it (### C_Spell.UnitCastingInfo).

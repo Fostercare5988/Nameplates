@@ -20,8 +20,8 @@ function M.Layout(p, k)
             f.count:SetPoint("TOPRIGHT", f, "TOPRIGHT", 1, 1)
         end
     end
-    NP.PlaceRow(p, p.auras, 20 * k, NP.AuraY(), k)
-    for _, f in ipairs(p.auras.icons) do f.count:SetFont(STANDARD_TEXT_FONT, 9 * k, "OUTLINE") end
+    NP.PlaceRow(p, p.auras, db.auraSize * k, NP.AuraY(), k)
+    for _, f in ipairs(p.auras.icons) do f.count:SetFont(STANDARD_TEXT_FONT, db.auraSize * 0.45 * k, "OUTLINE") end
 end
 
 -- One icon, written only when its aura or its timing changed.
