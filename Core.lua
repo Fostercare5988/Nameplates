@@ -1,7 +1,7 @@
 -- Nameplates: the game's own nameplates, made readable. Core: the saved table,
 -- the page in ClassicAPI's Settings window (AddOn Options, or /fnp), the plate
 -- size, and which plate frame shows which unit. Plate.lua, Auras.lua and
--- Casts.lua draw their parts on a plate. Doc headings are ClassicAPI's docs/API.md.
+-- Casts.lua draw their parts on a plate. Doc headings are ClassicAPI's docs/api.
 if not CLASSIC_API_VERSION then error("Nameplates needs ClassicAPI.", 0) end
 
 local _, NP = ...
