@@ -24,9 +24,8 @@ end
 -- Enemy and friendly plates as the client's own options keep them: the saved
 -- NAMEPLATES_ON and FRIENDNAMEPLATES_ON, applied by UpdateNameplates (OctoWoW
 -- FrameXML Options/Functions.lua:298, Options.lua:1159). 1.12 has no cvar for enemy
--- plates (ClassicAPI Options/Panel.lua:285).
--- UNVERIFIED: whether the V and Shift-V keys write those two; if not, a tick can be
--- stale after a key, and the next pick sets it right.
+-- plates (ClassicAPI Options/Panel.lua:285). The V, Shift-V and Ctrl-V keys write the same
+-- two (the client's Bindings.xml, patch-4.mpq, read 2026-12-16), so a tick is never stale.
 local function Enemies() return NAMEPLATES_ON end
 local function Friends() return FRIENDNAMEPLATES_ON end
 local function Plates(which)

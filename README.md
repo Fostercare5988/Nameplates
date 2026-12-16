@@ -28,6 +28,6 @@ ClassicAPI's own page holds what the game does by itself: **Other Nameplate Opac
 
 ## What it calls
 
-ClassicAPI: `C_NamePlate.SetNamePlateSize`, `GetNamePlateSize` and `GetNamePlateForUnit`, the `nameplateN` unit tokens and `NAME_PLATE_UNIT_ADDED` / `_REMOVED`, `RegisterUnitEvent`, `C_UnitAuras.UnitAura`, `GetAuraSlots` and `UnitAuraBySlot` with `UNIT_AURA_DELTA`, `C_Spell.UnitCastingInfo`, `UnitChannelInfo` and `GetSpellInfo`, `GetSpellBaseCooldown`, the `UNIT_SPELLCAST_*` events, `StatusBar:SetTimerDuration` with `C_DurationUtil`, the Cooldown frame's countdown and `C_StringUtil` formatter, `AbbreviateNumbers`, `C_Timer.NewTimer` and the Settings window.
+ClassicAPI: `C_NamePlate.SetNamePlateSize` and `GetNamePlateForUnit`, `GetPhysicalScreenSize`, the `nameplateN` unit tokens and `NAME_PLATE_UNIT_ADDED` / `_REMOVED`, `RegisterUnitEvent`, `C_UnitAuras.UnitAura`, `GetAuraSlots` and `UnitAuraBySlot` with `UNIT_AURA_DELTA`, `C_Spell.UnitCastingInfo`, `UnitChannelInfo` and `GetSpellInfo`, `GetSpellBaseCooldown`, the `UNIT_SPELLCAST_*` events, `StatusBar:SetTimerDuration` with `C_DurationUtil`, the Cooldown frame's countdown and `C_StringUtil` formatter, `AbbreviateNumbers`, `C_Timer.NewTimer` and the Settings window.
 
 Nothing runs per frame: plates change on events only, and the one timer exists only while a cast bar is up.

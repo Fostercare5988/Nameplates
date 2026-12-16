@@ -38,9 +38,9 @@ local PAGE = {
 }
 
 -- Fill the defaults now (the plates start before the window registers the page), and
--- clear every saved key no row owns (KNOWN_PATTERNS KP-64); BaseSize's two and the
--- minimap button's angle are kept.
-local owned = { baseWidth = true, baseHeight = true, minimapAngle = true }
+-- clear every saved key no row owns (KNOWN_PATTERNS KP-64); the minimap button's angle
+-- is kept.
+local owned = { minimapAngle = true }
 for _, row in ipairs(PAGE) do
     if type(row) == "table" then
         owned[row[1]] = true
@@ -208,20 +208,15 @@ local function Removed(token)
     for _, m in ipairs(NP.modules) do if m.Clear then m.Clear(p) end end
 end
 
--- GAP: a DLL should give the default plate size (GetNamePlateSize returns ours after
--- the first SetNamePlateSize of a game session). Read once, while none is saved.
-local function BaseSize()
-    if not db.baseWidth then db.baseWidth, db.baseHeight = C_NamePlate.GetNamePlateSize() end
-    return db.baseWidth, db.baseHeight
-end
-
 -- ### C_NamePlate.SetNamePlateSize: one call sizes every plate, its bar, its level and
--- its click area. UNVERIFIED: whether "UI units" already hold the UI scale (then Follow
--- counts it twice), and whether the border and skull follow; the first play shows it.
+-- its click area, in UI units with no UI scale in them. The game's own plate is 0.1 by
+-- 0.025 of the window's diagonal (ClassicAPI src/nameplate/Size.cpp); worked out here, as
+-- GetNamePlateSize gives back our own size from the first one set until the game closes.
 local function Resize()
     NP.k = db.size / 100 * (db.followUI and UIParent:GetScale() or 1)
-    local w, h = BaseSize()
-    C_NamePlate.SetNamePlateSize(w * NP.k, h * NP.k)
+    local w, h = GetPhysicalScreenSize()
+    local diagonal = 768 / h * math.sqrt(w * w + h * h) -- in UI units
+    C_NamePlate.SetNamePlateSize(diagonal * 0.1 * NP.k, diagonal * 0.025 * NP.k)
 end
 
 local events = CreateFrame("Frame")
@@ -232,7 +227,6 @@ function NP.Refresh()
     if not started then return end
     Resize()
     NP.gen = NP.gen + 1
-    NP.Listen(events, db.followUI, "UI_SCALE_CHANGED")
     for _, m in ipairs(NP.modules) do m.Setup() end
     for _, p in pairs(NP.byToken) do NP.Draw(p) end
 end
@@ -240,6 +234,7 @@ end
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("NAME_PLATE_UNIT_ADDED")
 events:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
+events:RegisterEvent("UI_SCALE_CHANGED") -- a new window size too (### UI_SCALE_CHANGED event)
 NP.Listen(events, true, "UNIT_FACTION")
 events:SetScript("OnEvent", function(_, event, unit)
     if event == "NAME_PLATE_UNIT_ADDED" then Added(unit)
