@@ -28,7 +28,7 @@ local PAGE = {
     { "markSize", "Mark size", "At plate size 100%.", 30, "slider", 12, 40, 1 },
     { "markPlace", "Mark place", "Where the mark sits on the plate.", "ABOVE", "place" },
     "Auras and casts",
-    { "auras", "Auras", "On enemies: up to three of your debuffs and the first crowd control, with the time left.", true },
+    { "auras", "Auras", "On enemies: the crowd control on them and up to three of your debuffs, with the time left.", true },
     { "auraSize", "Aura size", "At plate size 100%.", 24, "slider", 12, 48, 1 },
     { "casts", "Cast bars", "Under the plate; grey when you cannot interrupt the cast.", true },
     { "cooldowns", "Enemy cooldowns", "Abilities an enemy player was seen using. The ~ countdown is the base cooldown: talents and items are not counted.", true },

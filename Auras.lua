@@ -1,4 +1,4 @@
--- Nameplates: auras on enemies. The first crowd control from anyone, then up to three
+-- Nameplates: auras on enemies. The crowd control from anyone, then up to three
 -- of your own debuffs (your pet's and totems' too), with the game's countdown numbers.
 local _, NP = ...
 local db = NP.db
@@ -39,23 +39,54 @@ end
 -- Not without an icon (tracking), not when it ran out; 0 is "until cancelled".
 local function Live(icon, expires, now) return icon and (expires == 0 or expires > now) end
 
--- On ADDED and each UNIT_AURA_DELTA (one per unit per frame): one CC lookup and one
--- slot walk, no table made. Only an aura we show writes, so another player's does not.
+-- Whether a spell takes control: it possesses, confuses, charms, frightens, stuns,
+-- pacifies, roots, silences or disarms (the aura codes of ClassicAPI's CROWD_CONTROL
+-- filter, src/spell/CrowdControl.cpp; ### C_Spell.GetSpellEffectInfo). The filter counts
+-- slows too. Asked once per spell.
+local CONTROL = { [2] = true, [5] = true, [6] = true, [7] = true, [12] = true, [25] = true, [26] = true,
+    [27] = true, [60] = true, [67] = true }
+local controls = {}
+local function Controls(spell)
+    if controls[spell] == nil then
+        controls[spell] = false
+        for _, fx in ipairs(C_Spell.GetSpellEffectInfo(spell) or {}) do
+            if CONTROL[fx.auraName] then controls[spell] = true end
+        end
+    end
+    return controls[spell]
+end
+-- The slot of the crowd control to show: the first that takes control, else the first slow.
+local function Crowd(unit, now)
+    local slow
+    local _, found = C_UnitAuras.GetAuraSlots(unit, "HARMFUL|CROWD_CONTROL", nil, nil, slots)
+    for i = 1, found do
+        local _, icon, _, _, _, expires, _, _, _, spell = C_UnitAuras.UnitAuraBySlot(unit, slots[i])
+        if Live(icon, expires, now) then
+            if Controls(spell) then return slots[i] end
+            slow = slow or slots[i]
+        end
+    end
+    return slow
+end
+
+-- On ADDED and each UNIT_AURA_DELTA (one per unit per frame): two slot walks, no table
+-- made. Only an aura we show writes, so another player's does not.
 function M.Draw(p)
     local icons, unit, n = p.auras.icons, p.unit, 0
     if db.auras and unit and p.enemy then
         local now, A = GetTime(), C_UnitAuras
-        local _, icon, count, _, duration, expires, _, _, _, _, _, _, _, _, _, cc = A.UnitAura(unit, 1, "HARMFUL|CROWD_CONTROL")
-        if Live(icon, expires, now) then
+        local crowd = Crowd(unit, now)
+        if crowd then
+            local _, icon, count, _, duration, expires, _, _, _, _, _, _, _, _, _, id = A.UnitAuraBySlot(unit, crowd)
             n = 1
-            Put(icons[1], cc, icon, count, duration, expires)
+            Put(icons[1], id, icon, count, duration, expires)
         end
         local _, found = A.GetAuraSlots(unit, "HARMFUL|PLAYER", nil, nil, slots)
         local last = n + 3
         for i = 1, found do
             if n == last then break end
             local _, icon, count, _, duration, expires, _, _, _, _, _, _, _, _, _, id = A.UnitAuraBySlot(unit, slots[i])
-            if not (cc and id == cc) and Live(icon, expires, now) then
+            if slots[i] ~= crowd and Live(icon, expires, now) then
                 n = n + 1
                 Put(icons[n], id, icon, count, duration, expires)
             end
