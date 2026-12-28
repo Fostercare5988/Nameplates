@@ -11,7 +11,7 @@ for i = 1, 150 do TARGET_OF["nameplate" .. i] = "nameplate" .. i .. "target" end
 
 -- Our parts, made once per plate frame. `top` lies one level over the class bar, so
 -- the text and pips draw above it. None of them calls SetAlpha: they fade with the
--- plate (CLASSICAPI_MASTER_REFERENCE.md, "Nameplate alpha").
+-- plate (### frame:GetEffectiveAlpha(), "under a default nameplate").
 local function Make(p)
     local top = CreateFrame("Frame", nil, p.bar)
     top:SetAllPoints(p.bar)
